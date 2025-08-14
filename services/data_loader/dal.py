@@ -4,7 +4,7 @@ from mysql.connector import Error
 
 
 class Dal:
-    def __init__(self, _host = "localhost", _user = "root" , _password = "", _database = "DataLoader"):
+    def __init__(self, _host = "mysql-nbjo460-dev.apps.rm3.7wse.p1.openshiftapps.com", _user = "user2JP" , _password = "ywv62l78MVIhkoy2", _database = "sampledb"):
         self.host = _host
         self.user = _user
         self.password = _password
@@ -22,7 +22,7 @@ class Dal:
                 if connection.is_connected():
                     print("The connection opened")
                     cursor = connection.cursor()
-                    result = func(cursor ,*args, **kwargs)
+                    result = func(self, cursor ,*args, **kwargs)
                     connection.commit()
                     return result
             except Error as e:
