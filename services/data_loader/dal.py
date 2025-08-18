@@ -1,3 +1,5 @@
+import os
+
 import pandas as pd
 import mysql.connector
 from mysql.connector import Error
@@ -37,16 +39,16 @@ def connection(func):
 
 class Dal:
     def __init__(self, _host = "mysql-nbjo460-dev.apps.rm3.7wse.p1.openshiftapps.com", _user = "root" , _password = "K05cE28VqHtKn2gu", _database = "sampledb"):
-        self.host = _host
-        self.host = "localhost"
-        self.user = _user
-        self.password = _password
-        self.database = _database
+        self.host = os.getenv("host", "localhost")
+        self.user = os.getenv("username")
+        self.password = os.getenv("password")
+        self.database = os.getenv("database")
+        self.table = os.getenv("table", "data")
 
 
     @connection
     def create_table(self, cursor):
-        cursor.execute(f"USE {self.database};")
+        self.use_db(cursor)
 
         query = f"""CREATE TABLE IF NOT EXISTS agents (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -61,7 +63,8 @@ class Dal:
 
     @connection
     def get_agents(self, cursor):
-        query = f"SELECT * FROM `{self.database}`"
+        self.use_db(cursor)
+        query = f"SELECT * FROM `{self.table}`"
         cursor.execute(query)
         result = cursor.fetchall()
         if result:
@@ -72,6 +75,11 @@ class Dal:
             return None
     @connection
     def add_agent(self, cursor):
-        query="""INSERT INTO `agents` (codeName, realName, location, status, missionsCompleted) VALUES ("code", "real", "location","status",1)"""
+       self.use_db(cursor)
+       query=f"""INSERT INTO `{self.table}` (codeName, realName, location, status, missionsCompleted) VALUES ("code", "real", "location","status",1)"""
+       cursor.execute(query)
+
+    def use_db(self, cursor):
+        query = F"USE {self.database};"
         cursor.execute(query)
 
